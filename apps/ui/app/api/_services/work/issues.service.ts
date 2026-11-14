@@ -33,6 +33,8 @@ import { assertMemberInWorkspace, authorColumns, dbOf, memberRefOf, parseWorkInp
 import { AppError } from '@/lib/i18n/action-error'
 import { callRows, insertRow, selectMany, selectManyWithJoins, selectMaybeSingle, selectMaybeSingleWithJoins, updateRows, type Filters, type TablesUpdate } from '@/lib/db'
 
+const UNIQUE_VIOLATION = '23505'
+
 type IssueUpdate = TablesUpdate<'issues'>
 
 // An issue as the services hand it back: the row, and the reference people and agents call it by.
@@ -139,7 +141,11 @@ async function writeIssue(scope: WorkScope, current: IssueRecord, patch: IssueUp
     return recordOf(data, current.projectKey)
 }
 
-export async function createIssue(scope: WorkScope, author: WorkAuthor, input: CreateIssueInput): Promise<IssueRecord> {
+// Where an issue continued from a conversation came from. The key is the draft's: the unique index on
+// it turns a second click into the issue the first one made.
+export type IssueOrigin = { sessionId: string; key: string }
+
+export async function createIssue(scope: WorkScope, author: WorkAuthor, input: CreateIssueInput, origin?: IssueOrigin): Promise<IssueRecord> {
     const fields = parseWorkInput(createIssueInputSchema, input)
     const db = dbOf(scope)
     const { data: project } = await selectMaybeSingle(db, 'projects', ['id', 'key', 'archived_at'] as const, { id: fields.projectId, workspace_id: scope.workspaceId })
@@ -171,9 +177,15 @@ export async function createIssue(scope: WorkScope, author: WorkAuthor, input: C
             position: await endOfColumn(scope, project.id, status),
             started_at: status === 'in_progress' ? now : null,
             completed_at: isIssueClosed(status) ? now : null,
+            origin_session_id: origin?.sessionId ?? null,
+            origin_key: origin?.key ?? null,
         },
         ISSUE_COLUMNS,
     )
+    if (error?.code === UNIQUE_VIOLATION && origin) {
+        const { data: existing } = await selectMaybeSingle(db, 'issues', ISSUE_COLUMNS, { workspace_id: scope.workspaceId, origin_key: origin.key })
+        if (existing) return recordOf(existing, project.key)
+    }
     if (error || !data) throw new Error(`Failed to create the issue: ${error?.message}`)
 
     const issue = recordOf(data, project.key)
@@ -184,7 +196,7 @@ export async function createIssue(scope: WorkScope, author: WorkAuthor, input: C
         projectId: issue.project_id,
         issueId: issue.id,
         author,
-        metadata: { ref: issue.ref, title: issue.title, status, parentIssueId: issue.parent_issue_id },
+        metadata: { ref: issue.ref, title: issue.title, status, parentIssueId: issue.parent_issue_id, ...(origin ? { originSessionId: origin.sessionId } : {}) },
     })
     reactToIssueChange(scope, { kind: 'created', issueId: issue.id, author })
     return issue
@@ -434,12 +446,12 @@ export async function getIssueByRef(scope: WorkScope, ref: string, visibleProjec
     const parsed = parseIssueRef(ref)
     if (!parsed) return null
     const db = dbOf(scope)
-    const { data: project } = await selectMaybeSingle(db, 'projects', ['id', 'key', 'visibility'] as const, { workspace_id: scope.workspaceId, key: parsed.projectKey })
+    const { data: project } = await selectMaybeSingle(db, 'projects', ['id', 'key', 'visibility', 'repository'] as const, { workspace_id: scope.workspaceId, key: parsed.projectKey })
     if (!project || (visibleProjects !== 'all' && !visibleProjects.has(project.id))) return null
     const { data: issue } = await selectMaybeSingle(db, 'issues', ISSUE_COLUMNS, { project_id: project.id, number: parsed.number })
     if (!issue) return null
     const { data: children } = await selectMany(db, 'issues', ISSUE_SUMMARY_COLUMNS, { parent_issue_id: issue.id }, { column: 'position', ascending: true })
     const subIssues = (children ?? []).map(child => toIssueSummary(child, project.key))
-    const [detail] = await withRunFailures(scope, [toIssueDetail(issue, project.key, subIssues, project.visibility === 'restricted')])
+    const [detail] = await withRunFailures(scope, [toIssueDetail(issue, project.key, subIssues, project.visibility === 'restricted', project.repository)])
     return { ...detail, subIssues: await withRunFailures(scope, subIssues) }
 }

@@ -2,6 +2,7 @@
 
 import { useErrorText } from '@/hooks/useErrorText'
 import { getAgentDetailAction, listAgentToolsAction, updateAgentConfigAction } from '@/app/api/_actions/agent.actions'
+import { AgentDelegationRule } from '@/components/agent/AgentDelegationRule'
 import { Icon } from '@/components/ui/icon'
 import { Switch } from '@/components/ui/switch'
 import { Tooltip, TooltipContent, TooltipDisabledReason, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
@@ -15,6 +16,7 @@ import { PanelGrid, PanelListHeader, PanelScroller } from '@/components/ui/panel
 import { PANEL_CARD, PANEL_CARD_INTERACTIVE } from '@/components/ui/panel-row'
 import { SkeletonCardGrid } from '@/components/ui/skeleton'
 import { cn } from '@/lib/utils'
+import type { DelegationRule } from '@lumvika/contracts'
 import { useTranslations } from 'next-intl'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 
@@ -85,6 +87,7 @@ export function AgentPanelTools({ agentId }: AgentPanelToolsProps) {
     const capabilities = useCapabilityMeta()
     const [families, setFamilies] = useState<EngineToolFamily[]>([])
     const [selfImprovement, setSelfImprovement] = useState<EngineSelfImprovement | null>(null)
+    const [delegation, setDelegation] = useState<DelegationRule | null>(null)
     const [loading, setLoading] = useState(true)
     const [pending, setPending] = useState<Set<string>>(new Set())
     const [error, setError] = useState<string | null>(null)
@@ -102,6 +105,7 @@ export function AgentPanelTools({ agentId }: AgentPanelToolsProps) {
                 }
                 setFamilies(tools)
                 setSelfImprovement(detail.config.selfImprovement)
+                setDelegation(detail.config.delegation ?? { autoSelect: false, executors: [] })
             })
             .catch(() => setError(t('unreachable')))
             .finally(() => setLoading(false))
@@ -246,6 +250,11 @@ export function AgentPanelTools({ agentId }: AgentPanelToolsProps) {
                     )
                 })}
                 </PanelGrid>
+                {delegation && families.some(family => family.family === 'delegate' && family.enabled) && (
+                    <div className="px-3 pb-3">
+                        <AgentDelegationRule agentId={agentId} rule={delegation} canManage={canManage} manageReason={manageReason} onChange={setDelegation} />
+                    </div>
+                )}
             </PanelScroller>
             </TooltipProvider>
         </div>

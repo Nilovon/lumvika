@@ -163,7 +163,13 @@
         "noGoal": "Kein Ziel",
         "goalHint": "Seine Tickets zählen zum Fortschritt des Ziels.",
         "optionsUnavailable": "Teams und Ziele konnten nicht geladen werden.",
-        "accessWorkspaceNamed": "Alle im Workspace, die alle Boxes sehen, können dieses Projekt öffnen. {count, plural, one {# Person ist} other {# Personen sind}} mit eigenem Zugriff eingetragen."
+        "accessWorkspaceNamed": "Alle im Workspace, die alle Boxes sehen, können dieses Projekt öffnen. {count, plural, one {# Person ist} other {# Personen sind}} mit eigenem Zugriff eingetragen.",
+        "repositoryTitle": "Repository",
+        "repositoryExplainer": "Für Entwicklungsarbeit: Jedes Ticket des Projekts bekommt einen Git-Worktree dieses Repositorys auf einem eigenen Branch, damit Coworker nie im selben Checkout arbeiten. Lokale Änderungen im Repository bleiben unberührt.",
+        "repositoryLabel": "Repository",
+        "repositoryPlaceholder": "https://github.com/acme/app.git oder /srv/code/app",
+        "repositoryBranchLabel": "Basis-Branch",
+        "repositoryBranchPlaceholder": "main"
     },
     "access": {
         "title": "Zugriff auf {project}",

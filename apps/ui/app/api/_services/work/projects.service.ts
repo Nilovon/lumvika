@@ -89,6 +89,8 @@ export async function createProject(scope: WorkScope, author: WorkAuthor, input:
             goal_id: fields.goalId ?? null,
             ...leadColumns(fields.lead ?? null),
             monthly_budget_micros: fields.monthlyBudgetMicros ?? null,
+            repository: fields.repository?.trim() || null,
+            repository_branch: fields.repositoryBranch?.trim() || null,
             target_date: fields.targetDate ?? null,
             created_by: author.kind === 'user' ? author.userId : null,
         },
@@ -122,6 +124,8 @@ export async function updateProject(scope: WorkScope, author: WorkAuthor, projec
         ...(fields.goalId !== undefined ? { goal_id: fields.goalId } : {}),
         ...leadColumns(fields.lead),
         ...(fields.monthlyBudgetMicros !== undefined ? { monthly_budget_micros: fields.monthlyBudgetMicros } : {}),
+        ...(fields.repository !== undefined ? { repository: fields.repository?.trim() || null } : {}),
+        ...(fields.repositoryBranch !== undefined ? { repository_branch: fields.repositoryBranch?.trim() || null } : {}),
         ...(fields.targetDate !== undefined ? { target_date: fields.targetDate } : {}),
     }
     const changed = Object.keys(patch)

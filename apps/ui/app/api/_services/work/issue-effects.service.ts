@@ -1,12 +1,13 @@
 import 'server-only'
 
-import { ISSUE_CHECKOUT_STATUSES, formatIssueRef, type IssueRunFailureReason, type IssueStatus, type IssueWakeReason, type WorkAuthor } from '@lumvika/contracts'
+import { ISSUE_CHECKOUT_STATUSES, formatIssueRef, type IssueRepository, type IssueRunFailureReason, type IssueStatus, type IssueWakeReason, type WorkAuthor } from '@lumvika/contracts'
 import { after } from 'next/server'
 
 import { hasAccess, memberActor, readAgentAccess } from '@/app/api/_auth/access'
 import { resolveAgentTargetForTrigger } from '@/app/api/_services/chat.service'
 import { ISSUE_COLUMNS, type IssueRow } from '@/app/api/_services/work/columns'
 import { sessionsPausedOnPerson } from '@/app/api/_services/work/paused-runs'
+import { issueRepositoryOf } from '@/app/api/_services/work/issue-repository'
 import { dbOf, type WorkScope } from '@/app/api/_services/work/refs'
 import { EngineRequestError, startIssueRun } from '@/lib/engine/client'
 import { PLATFORM_RELEASED } from '@/lib/features'
@@ -68,11 +69,11 @@ const enginesWithoutIssueRuns = new Set<string>()
 // without a machine, `outdated` an engine older than issue runs, anything else the engine's refusal.
 export type WakeOutcome = 'started' | 'no_target' | 'outdated' | (string & {})
 
-export async function wake(issue: Pick<IssueRow, 'title'> & { ref: string }, wakeup: IssueWake): Promise<WakeOutcome> {
+export async function wake(issue: Pick<IssueRow, 'id' | 'title'> & { ref: string; repository?: IssueRepository | null }, wakeup: IssueWake): Promise<WakeOutcome> {
     const target = await resolveAgentTargetForTrigger(wakeup.agentId)
     if (!target) return 'no_target'
     try {
-        const outcome = await startIssueRun(target.conn, target.engineAgentId, { ref: issue.ref, title: issue.title, reason: wakeup.reason, ...(wakeup.note ? { note: wakeup.note } : {}) })
+        const outcome = await startIssueRun(target.conn, target.engineAgentId, { ref: issue.ref, title: issue.title, reason: wakeup.reason, issueId: issue.id, repository: issue.repository ?? null, ...(wakeup.note ? { note: wakeup.note } : {}) })
         return outcome.started ? 'started' : outcome.reason
     } catch (err) {
         if (err instanceof EngineRequestError && err.status === 404) {
@@ -161,12 +162,12 @@ export function notifyRunFailed(scope: WorkScope, issue: IssueRow & { ref: strin
     )
 }
 
-export async function readIssue(scope: WorkScope, issueId: string): Promise<(IssueRow & { ref: string }) | null> {
+export async function readIssue(scope: WorkScope, issueId: string): Promise<(IssueRow & { ref: string; repository: IssueRepository | null }) | null> {
     const db = dbOf(scope)
     const { data: issue } = await selectMaybeSingle(db, 'issues', ISSUE_COLUMNS, { id: issueId, workspace_id: scope.workspaceId })
     if (!issue) return null
-    const { data: project } = await selectMaybeSingle(db, 'projects', ['key'] as const, { id: issue.project_id })
-    return { ...issue, ref: formatIssueRef(project?.key ?? '?', issue.number) }
+    const { data: project } = await selectMaybeSingle(db, 'projects', ['key', 'repository', 'repository_branch'] as const, { id: issue.project_id })
+    return { ...issue, ref: formatIssueRef(project?.key ?? '?', issue.number), repository: project ? issueRepositoryOf(project) : null }
 }
 
 // A person wakes a coworker only if they may use it: a comment or a move by someone its Box is

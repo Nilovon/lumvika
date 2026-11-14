@@ -152,7 +152,7 @@ describe('applyIssueChange', () => {
         const { scope } = setup()
         await applyIssueChange(scope, { kind: 'commented', issueId: 'issue-1', body: 'Shorter please', author: ANNA })
         expect(resolveAgentTargetForTrigger).toHaveBeenCalledWith(WRITER)
-        expect(startIssueRun).toHaveBeenCalledWith(conn, 'engine-writer', { ref: 'ENG-12', title: 'Write the launch post', reason: 'comment', note: 'Shorter please' })
+        expect(startIssueRun).toHaveBeenCalledWith(conn, 'engine-writer', { ref: 'ENG-12', title: 'Write the launch post', reason: 'comment', note: 'Shorter please', issueId: 'issue-1', repository: null })
     })
 
     it('wakes nobody on an issue whose conversation waits on a person, and wakes again once it does not', async () => {

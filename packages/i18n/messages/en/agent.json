@@ -390,6 +390,15 @@
                 "blurb": "Pause for a key, entered securely",
                 "help": "Lets the coworker pause and ask you for an API key or token in a masked form. The value is stored as a coworker variable and never enters the conversation."
             }
+        },
+        "delegation": {
+            "title": "Pick executors on its own",
+            "offHint": "Off: a delegated subtask runs on this coworker's own model, unless it names an executor such as Claude Code, Codex or OpenCode.",
+            "onHint": "On: when it names no executor, this coworker hands a subtask to the first one checked below that can run. A named executor is never swapped for another.",
+            "executorsHint": "Executors it may pick, in the order you check them:",
+            "loading": "Loading the connections…",
+            "noConnections": "No signed-in connection on this workspace. Connect one from AI connections first.",
+            "position": "#{position}"
         }
     },
     "agentPanelTriggers": {

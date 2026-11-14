@@ -2,6 +2,7 @@
 
 import type { ThreadRow } from '@/app/api/_services/conversation.service'
 import { AgentChat } from '@/components/chat/AgentChat'
+import { ConversationIssueBar } from '@/components/issues/ConversationIssueBar'
 import type { MentionAgent } from '@/components/chat/MentionAutocomplete'
 import { useAgentSkillSummaries } from '@/hooks/useAgentSkillSummaries'
 import { NEW_THREAD_TITLE } from '@/hooks/useSessionTabs'
@@ -73,7 +74,7 @@ export function AgentSheetChat({ uid, active, agentId, sessionId, onSessionCreat
     // A thread keeps the default name until the hub has named it after its first message.
     const composerPlaceholder = kind === 'general' || !sessionId || !title || title === NEW_THREAD_TITLE ? t('agentSheetChat.messagePlaceholder', { name: agentName }) : t('agentSheetChat.replyPlaceholder', { title })
 
-    const header = originAgentName ? (
+    const startedBy = originAgentName ? (
         <div className="relative flex items-center gap-2 mx-3 mt-2 p-3 rounded-md border border-border bg-muted/50">
             <Stripes className="rounded-md" fade="right" />
             {originAgentId && <AgentBuddy agentId={originAgentId} size={20} animated={false} facing="right" className="relative" />}
@@ -82,6 +83,13 @@ export function AgentSheetChat({ uid, active, agentId, sessionId, onSessionCreat
             </p>
         </div>
     ) : null
+    const header =
+        startedBy || sessionId ? (
+            <>
+                {startedBy}
+                {sessionId && <ConversationIssueBar key={sessionId} sessionId={sessionId} agentId={agentId} canContinue={!setup?.pending} />}
+            </>
+        ) : null
 
     return (
         <AgentChat

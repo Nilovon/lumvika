@@ -7,6 +7,11 @@ export function agentFileRawUrl(agentId: string, path: string): string {
     return withTabWorkspace(`/api/files/raw?agentId=${encodeURIComponent(agentId)}&path=${encodeURIComponent(path)}`)
 }
 
+/** The folder or the git worktree an issue is worked in. */
+export function issueFileRawUrl(issueId: string, path: string): string {
+    return withTabWorkspace(`/api/files/raw?issueId=${encodeURIComponent(issueId)}&path=${encodeURIComponent(path)}`)
+}
+
 /** The shared folder of the workspace, which no id addresses: the session names the engine. */
 export function sharedFileRawUrl(path: string): string {
     return withTabWorkspace(`/api/files/raw?scope=shared&path=${encodeURIComponent(path)}`)

@@ -232,8 +232,8 @@ describe('nextIssuesFor', () => {
         )
 
         expect(runs).toEqual([
-            { agentId: 'engine-1', ref: 'ENG-2', title: 'Write the launch post' },
-            { agentId: 'engine-2', ref: 'ENG-7', title: 'Write the launch post' },
+            { agentId: 'engine-1', ref: 'ENG-2', title: 'Write the launch post', issueId: 'urgent-todo', repository: null },
+            { agentId: 'engine-2', ref: 'ENG-7', title: 'Write the launch post', issueId: 'other', repository: null },
         ])
     })
 
@@ -254,7 +254,7 @@ describe('nextIssuesFor', () => {
             issues: [issue({ status: 'in_review' })],
             activity_events: [event('issue-1', 'issue.status_changed', { agent: 'agent-1' }, ago(60_000)), event('issue-1', 'issue.commented', { user: 'anna' }, ago(1000))],
         })
-        expect(await nextIssuesFor(scope, [{ agentId: 'engine-1', skipRefs: [] }], NOW)).toEqual([{ agentId: 'engine-1', ref: 'ENG-1', title: 'Write the launch post' }])
+        expect(await nextIssuesFor(scope, [{ agentId: 'engine-1', skipRefs: [] }], NOW)).toEqual([{ agentId: 'engine-1', ref: 'ENG-1', title: 'Write the launch post', issueId: 'issue-1', repository: null }])
     })
 
     it('never hands out an issue whose conversation waits on a person', async () => {
@@ -268,7 +268,7 @@ describe('nextIssuesFor', () => {
         expect(await nextIssuesFor(before.scope, [{ agentId: 'engine-1', skipRefs: ['ENG-1'], wokenAt }], NOW)).toEqual([])
 
         const after = setup({ issues: [issue()], activity_events: [event('issue-1', 'issue.checked_out', { agent: 'agent-1' }, ago(29 * 60_000)), event('issue-1', 'issue.commented', { user: 'anna' }, ago(5 * 60_000))] })
-        expect(await nextIssuesFor(after.scope, [{ agentId: 'engine-1', skipRefs: ['ENG-1'], wokenAt }], NOW)).toEqual([{ agentId: 'engine-1', ref: 'ENG-1', title: 'Write the launch post' }])
+        expect(await nextIssuesFor(after.scope, [{ agentId: 'engine-1', skipRefs: ['ENG-1'], wokenAt }], NOW)).toEqual([{ agentId: 'engine-1', ref: 'ENG-1', title: 'Write the launch post', issueId: 'issue-1', repository: null }])
         expect(await nextIssuesFor(after.scope, [{ agentId: 'engine-1', skipRefs: ['ENG-1'] }], NOW)).toEqual([])
     })
 
@@ -303,7 +303,7 @@ describe('nextIssuesFor', () => {
         expect(await nextIssuesFor(restarted.scope, [{ agentId: 'engine-1', skipRefs: [] }], NOW + NUDGE_AFTER_MS * 2)).toEqual([])
 
         const touchedAfter = setup({ issues: [issue()], activity_events: [failure, event('issue-1', 'issue.commented', { user: 'anna' }, ago(1000))] })
-        expect(await nextIssuesFor(touchedAfter.scope, [{ agentId: 'engine-1', skipRefs: [] }], NOW)).toEqual([{ agentId: 'engine-1', ref: 'ENG-1', title: 'Write the launch post' }])
+        expect(await nextIssuesFor(touchedAfter.scope, [{ agentId: 'engine-1', skipRefs: [] }], NOW)).toEqual([{ agentId: 'engine-1', ref: 'ENG-1', title: 'Write the launch post', issueId: 'issue-1', repository: null }])
 
         const outsiderAfter = setup({ issues: [issue()], activity_events: [failure, event('issue-1', 'issue.commented', { user: 'outsider' }, ago(1000))] })
         expect(await nextIssuesFor(outsiderAfter.scope, [{ agentId: 'engine-1', skipRefs: [] }], NOW)).toEqual([])

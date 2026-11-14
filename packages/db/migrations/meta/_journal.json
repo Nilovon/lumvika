@@ -43,6 +43,13 @@
       "when": 1794601827515,
       "tag": "0005_instance_settings",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1794687076996,
+      "tag": "0006_issue_workspaces",
+      "breakpoints": true
     }
   ]
 }

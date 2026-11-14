@@ -149,5 +149,130 @@
         "outdated": "This workspace's machine is too old to run coworkers on issues. Update it and the coworker can start; the assignment is kept.",
         "unreachable": "This workspace's machine does not answer right now, so the coworker cannot start on the issue yet. The assignment is kept.",
         "noEngine": "No machine runs this workspace yet, so coworkers cannot work on issues. The assignment is kept."
+    },
+    "fromConversation": {
+        "action": "Continue as issue",
+        "barHint": "Agreed on what to do? Continue it as an issue a coworker carries out on its own.",
+        "continuedAs": "Continued as",
+        "worksOn": "Works on",
+        "title": "Continue as issue",
+        "description": "Drafted from this conversation: the requirements, the decisions and what counts as done. Edit it, pick the project, and the coworker starts.",
+        "drafting": "Drafting the issue from the conversation…",
+        "retryDraft": "Draft again",
+        "titleLabel": "Title",
+        "descriptionLabel": "Description",
+        "criteriaLabel": "Acceptance criteria",
+        "criteriaHint": "One per line. They are added to the description as a checklist.",
+        "projectLabel": "Project",
+        "projectPlaceholder": "Choose a project",
+        "projectsLoading": "Loading projects…",
+        "noProject": "Create a project first: an issue always belongs to one.",
+        "assigneeLabel": "Assignee",
+        "startsAtOnce": "The coworker starts as soon as the issue is created, and keeps working with this page closed.",
+        "submit": "Create issue",
+        "created": "{ref} created",
+        "openWorkspace": "Open"
+    },
+    "workspace": {
+        "pageTitle": "{ref} workspace",
+        "notFound": "Issue not found",
+        "backToProject": "Back to the project",
+        "originConversation": "Original conversation",
+        "stop": "Stop",
+        "stopped": "The coworker was stopped.",
+        "stopFailed": "The run could not be stopped. Try again.",
+        "approve": "Approve",
+        "approved": "{ref} approved",
+        "requestChanges": "Request changes",
+        "changesRequested": "Changes requested on {ref}",
+        "panes": {
+            "conversation": "Conversation",
+            "work": "Work"
+        },
+        "views": {
+            "progress": "Progress",
+            "run": "Run",
+            "files": "Files",
+            "changes": "Changes ({count})",
+            "terminal": "Terminal",
+            "preview": "Screen"
+        },
+        "noRunYet": "No run yet",
+        "noRunYetHint": "The run conversation appears here once the coworker takes the issue.",
+        "noCoworkerHint": "Assign a coworker to the issue: its work happens here.",
+        "loading": "Loading the workspace…",
+        "unreachable": "The workspace could not be reached",
+        "retry": "Try again",
+        "refresh": "Refresh",
+        "engineTooOld": "This machine cannot keep issue workspaces yet",
+        "engineTooOldHint": "Its engine predates issue workspaces. Update it from Servers to see files, changes and a terminal here.",
+        "notStarted": "Nothing here yet",
+        "notStartedHint": "The coworker gets a folder of its own for this issue on its first run: its sources and results show up here.",
+        "notStartedGitHint": "The coworker gets a worktree of the project's repository, on a branch of its own, on its first run.",
+        "repositoryFailed": "The repository could not be prepared",
+        "branchLine": "Branch {branch} of {repository}",
+        "files": {
+            "root": "Workspace",
+            "back": "Back to the files",
+            "openRaw": "Open in a new tab",
+            "download": "Download",
+            "failed": "The files could not be read",
+            "empty": "No files yet",
+            "emptyHint": "What the coworker collects and produces for this issue lands here."
+        },
+        "changes": {
+            "from": "from {base}",
+            "commits": "{count, plural, one {# commit} other {# commits}}",
+            "files": "{count, plural, one {# file changed} other {# files changed}}",
+            "uncommitted": "Uncommitted changes",
+            "none": "No changes yet",
+            "noneHint": "The branch is still where it was cut from.",
+            "truncated": "The diff is too long to show in full: open the files to see the rest."
+        },
+        "changeKinds": {
+            "added": "Added",
+            "modified": "Modified",
+            "deleted": "Deleted",
+            "renamed": "Renamed",
+            "untracked": "New"
+        },
+        "terminal": {
+            "label": "Command",
+            "placeholder": "git status, npm test…",
+            "run": "Run",
+            "running": "Running…",
+            "intro": "Commands run in the issue's working directory, under the same rules as the coworker's shell. One at a time, up to two minutes each.",
+            "exited": "Exited with {code} in {duration}",
+            "timedOut": "Stopped after two minutes",
+            "unavailable": "No terminal yet",
+            "unavailableHint": "Assign a coworker you can use: the terminal runs on its machine."
+        },
+        "preview": {
+            "noCoworker": "No coworker on this issue",
+            "noCoworkerHint": "The screen shown here is the one of the coworker the issue is assigned to.",
+            "unavailable": "No screen to show",
+            "unavailableHint": "This coworker has no computer, or its machine has no screen. Its browser and previews show up here once it has one.",
+            "disconnected": "The screen was disconnected",
+            "disconnectedHint": "Reconnect to keep watching."
+        },
+        "tasks": {
+            "title": "{count, plural, one {Delegated subtask} other {Delegated subtasks}}",
+            "executor": "{name} ({model})",
+            "result": "Result",
+            "status": {
+                "queued": "Queued",
+                "waiting": "Waiting for the worktree",
+                "running": "Running",
+                "done": "Done",
+                "error": "Failed",
+                "stopped": "Stopped"
+            },
+            "selection": {
+                "explicit": "chosen by the coworker",
+                "rule": "picked by your rule",
+                "own": "on the coworker's own model"
+            }
+        },
+        "openWorkspace": "Open workspace"
     }
 }

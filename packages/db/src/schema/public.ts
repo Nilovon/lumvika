@@ -2394,6 +2394,8 @@ export const projects = pgTable(
         created_by: uuid(),
         archived_at: timestamptz(),
         issue_counter: integer().default(0).notNull(),
+        repository: text(),
+        repository_branch: text(),
         created_at: timestamptz().default(sql`now()`).notNull(),
         updated_at: timestamptz().default(sql`now()`).notNull(),
     },
@@ -2414,6 +2416,8 @@ export const projects = pgTable(
         check('projects_description_check', sql`(description IS NULL) OR (char_length(description) <= 20000)`),
         check('projects_instructions_check', sql`(instructions IS NULL) OR (char_length(instructions) <= 50000)`),
         check('projects_visibility_check', sql`visibility = ANY (ARRAY['workspace'::text, 'restricted'::text])`),
+        check('projects_repository_check', sql`(repository IS NULL) OR (char_length(repository) <= 1000)`),
+        check('projects_repository_branch_check', sql`(repository_branch IS NULL) OR (char_length(repository_branch) <= 200)`),
         check('projects_monthly_budget_micros_check', sql`(monthly_budget_micros IS NULL) OR (monthly_budget_micros >= 0)`),
         check('projects_check', sql`num_nonnulls(lead_user_id, lead_agent_id) <= 1`),
     ]
@@ -2467,8 +2471,14 @@ export const issues = pgTable(
         completed_at: timestamptz(),
         created_at: timestamptz().default(sql`now()`).notNull(),
         updated_at: timestamptz().default(sql`now()`).notNull(),
+        // The coworker conversation the issue was continued from, and the key its draft was created
+        // under: a second click on the same draft finds the issue it already made.
+        origin_session_id: uuid(),
+        origin_key: text(),
     },
     (table): PgTableExtraConfigValue[] => [
+        index('issues_origin_session_idx').using('btree', table.origin_session_id).where(sql`(origin_session_id IS NOT NULL)`),
+        uniqueIndex('issues_workspace_origin_key').using('btree', table.workspace_id, table.origin_key).where(sql`(origin_key IS NOT NULL)`),
         index('issues_assignee_agent_idx').using('btree', table.assignee_agent_id, table.status).where(sql`(assignee_agent_id IS NOT NULL)`),
         index('issues_assignee_user_idx').using('btree', table.assignee_user_id, table.status).where(sql`(assignee_user_id IS NOT NULL)`),
         index('issues_board_idx').using('btree', table.project_id, table.status, table.position),
@@ -2487,6 +2497,8 @@ export const issues = pgTable(
         foreignKey({ columns: [table.parent_issue_id, table.workspace_id], foreignColumns: [table.id, table.workspace_id], name: 'issues_parent_issue_id_workspace_id_fkey' }).onDelete('set null'),
         foreignKey({ columns: [table.project_id, table.workspace_id], foreignColumns: [projects.id, projects.workspace_id], name: 'issues_project_id_workspace_id_fkey' }).onDelete('cascade'),
         foreignKey({ columns: [table.session_id], foreignColumns: [sessions.id], name: 'issues_session_id_fkey' }).onDelete('set null'),
+        foreignKey({ columns: [table.origin_session_id], foreignColumns: [sessions.id], name: 'issues_origin_session_id_fkey' }).onDelete('set null'),
+        check('issues_origin_key_check', sql`(origin_key IS NULL) OR (char_length(origin_key) <= 100)`),
         check('issues_title_check', sql`(char_length(btrim(title)) >= 1) AND (char_length(btrim(title)) <= 300)`),
         check('issues_description_check', sql`(description IS NULL) OR (char_length(description) <= 100000)`),
         check('issues_blocked_reason_check', sql`(blocked_reason IS NULL) OR (char_length(blocked_reason) <= 2000)`),

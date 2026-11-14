@@ -21,14 +21,14 @@ describe('POST /api/hub/work-queue', () => {
         vi.clearAllMocks()
         vi.mocked(authenticateEngineToken).mockImplementation(async token => (token === 'engine-key' ? { workspaceId: WORKSPACE_ID, isSandbox: false } : null))
         vi.mocked(releaseStaleCheckouts).mockResolvedValue(2)
-        vi.mocked(nextIssuesFor).mockResolvedValue([{ agentId: 'engine-1', ref: 'ENG-2', title: 'Launch post' }])
+        vi.mocked(nextIssuesFor).mockResolvedValue([{ agentId: 'engine-1', ref: 'ENG-2', title: 'Launch post', issueId: 'issue-2', repository: null }])
     })
 
     it('lets go of stale checkouts and answers the next issue of each idle coworker, in the workspace of the key', async () => {
         const response = await POST(queueRequest({ coworkers: [{ agentId: 'engine-1' }], liveRunIds: ['run-1'] }))
 
         expect(response.status).toBe(200)
-        expect(await response.json()).toEqual({ runs: [{ agentId: 'engine-1', ref: 'ENG-2', title: 'Launch post' }], released: 2 })
+        expect(await response.json()).toEqual({ runs: [{ agentId: 'engine-1', ref: 'ENG-2', title: 'Launch post', issueId: 'issue-2', repository: null }], released: 2 })
         expect(releaseStaleCheckouts).toHaveBeenCalledWith({ workspaceId: WORKSPACE_ID, db: expect.objectContaining({ kind: 'service' }) }, ['run-1'], expect.any(Number))
         expect(nextIssuesFor).toHaveBeenCalledWith(expect.objectContaining({ workspaceId: WORKSPACE_ID }), [{ agentId: 'engine-1', skipRefs: [] }], expect.any(Number))
     })

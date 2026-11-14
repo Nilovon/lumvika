@@ -138,5 +138,130 @@
         "outdated": "Die Maschine dieses Workspaces ist zu alt, um Coworker an Tickets arbeiten zu lassen. Aktualisiere sie, dann kann der Coworker loslegen; die Zuweisung bleibt bestehen.",
         "unreachable": "Die Maschine dieses Workspaces antwortet gerade nicht, deshalb kann der Coworker noch nicht mit dem Ticket anfangen. Die Zuweisung bleibt bestehen.",
         "noEngine": "Noch läuft keine Maschine für diesen Workspace, deshalb können Coworker nicht an Tickets arbeiten. Die Zuweisung bleibt bestehen."
+    },
+    "fromConversation": {
+        "action": "Als Ticket weiterführen",
+        "barHint": "Habt ihr geklärt, was zu tun ist? Führe es als Ticket weiter, das ein Coworker selbstständig umsetzt.",
+        "continuedAs": "Weitergeführt als",
+        "worksOn": "Arbeitet an",
+        "title": "Als Ticket weiterführen",
+        "description": "Aus diesem Gespräch entworfen: Anforderungen, Entscheidungen und was als erledigt gilt. Bearbeite den Entwurf, wähle das Projekt, dann legt der Coworker los.",
+        "drafting": "Ticket wird aus dem Gespräch entworfen…",
+        "retryDraft": "Neu entwerfen",
+        "titleLabel": "Titel",
+        "descriptionLabel": "Beschreibung",
+        "criteriaLabel": "Abnahmekriterien",
+        "criteriaHint": "Eines pro Zeile. Sie werden der Beschreibung als Checkliste angefügt.",
+        "projectLabel": "Projekt",
+        "projectPlaceholder": "Projekt wählen",
+        "projectsLoading": "Projekte werden geladen…",
+        "noProject": "Lege zuerst ein Projekt an: Ein Ticket gehört immer zu einem.",
+        "assigneeLabel": "Zuständig",
+        "startsAtOnce": "Der Coworker beginnt, sobald das Ticket angelegt ist, und arbeitet auch mit geschlossener Seite weiter.",
+        "submit": "Ticket anlegen",
+        "created": "{ref} angelegt",
+        "openWorkspace": "Öffnen"
+    },
+    "workspace": {
+        "pageTitle": "Arbeitsbereich {ref}",
+        "notFound": "Ticket nicht gefunden",
+        "backToProject": "Zurück zum Projekt",
+        "originConversation": "Ursprungsgespräch",
+        "stop": "Stoppen",
+        "stopped": "Der Coworker wurde gestoppt.",
+        "stopFailed": "Die Ausführung ließ sich nicht stoppen. Versuch es noch einmal.",
+        "approve": "Freigeben",
+        "approved": "{ref} freigegeben",
+        "requestChanges": "Änderungen anfordern",
+        "changesRequested": "Änderungen an {ref} angefordert",
+        "panes": {
+            "conversation": "Gespräch",
+            "work": "Arbeit"
+        },
+        "views": {
+            "progress": "Fortschritt",
+            "run": "Ausführung",
+            "files": "Dateien",
+            "changes": "Änderungen ({count})",
+            "terminal": "Terminal",
+            "preview": "Bildschirm"
+        },
+        "noRunYet": "Noch keine Ausführung",
+        "noRunYetHint": "Das Gespräch der Ausführung erscheint hier, sobald der Coworker das Ticket übernimmt.",
+        "noCoworkerHint": "Weise dem Ticket einen Coworker zu: Seine Arbeit passiert hier.",
+        "loading": "Arbeitsbereich wird geladen…",
+        "unreachable": "Der Arbeitsbereich ist nicht erreichbar",
+        "retry": "Erneut versuchen",
+        "refresh": "Aktualisieren",
+        "engineTooOld": "Diese Maschine kann noch keine Ticket-Arbeitsbereiche führen",
+        "engineTooOldHint": "Ihre Engine ist älter als Ticket-Arbeitsbereiche. Aktualisiere sie unter Server, dann siehst du hier Dateien, Änderungen und ein Terminal.",
+        "notStarted": "Hier ist noch nichts",
+        "notStartedHint": "Der Coworker bekommt bei seiner ersten Ausführung einen eigenen Ordner für dieses Ticket: Quellen und Ergebnisse erscheinen hier.",
+        "notStartedGitHint": "Der Coworker bekommt bei seiner ersten Ausführung einen Worktree des Projekt-Repositorys auf einem eigenen Branch.",
+        "repositoryFailed": "Das Repository konnte nicht vorbereitet werden",
+        "branchLine": "Branch {branch} von {repository}",
+        "files": {
+            "root": "Arbeitsbereich",
+            "back": "Zurück zu den Dateien",
+            "openRaw": "In neuem Tab öffnen",
+            "download": "Herunterladen",
+            "failed": "Die Dateien konnten nicht gelesen werden",
+            "empty": "Noch keine Dateien",
+            "emptyHint": "Was der Coworker für dieses Ticket sammelt und erstellt, landet hier."
+        },
+        "changes": {
+            "from": "von {base}",
+            "commits": "{count, plural, one {# Commit} other {# Commits}}",
+            "files": "{count, plural, one {# Datei geändert} other {# Dateien geändert}}",
+            "uncommitted": "Nicht committete Änderungen",
+            "none": "Noch keine Änderungen",
+            "noneHint": "Der Branch steht noch dort, wo er abgezweigt wurde.",
+            "truncated": "Der Diff ist zu lang für eine vollständige Anzeige: Öffne die Dateien für den Rest."
+        },
+        "changeKinds": {
+            "added": "Hinzugefügt",
+            "modified": "Geändert",
+            "deleted": "Gelöscht",
+            "renamed": "Umbenannt",
+            "untracked": "Neu"
+        },
+        "terminal": {
+            "label": "Befehl",
+            "placeholder": "git status, npm test…",
+            "run": "Ausführen",
+            "running": "Läuft…",
+            "intro": "Befehle laufen im Arbeitsverzeichnis des Tickets, nach denselben Regeln wie die Shell des Coworkers. Einer nach dem anderen, jeweils bis zu zwei Minuten.",
+            "exited": "Beendet mit {code} nach {duration}",
+            "timedOut": "Nach zwei Minuten gestoppt",
+            "unavailable": "Noch kein Terminal",
+            "unavailableHint": "Weise einen Coworker zu, den du nutzen darfst: Das Terminal läuft auf seiner Maschine."
+        },
+        "preview": {
+            "noCoworker": "Kein Coworker an diesem Ticket",
+            "noCoworkerHint": "Hier erscheint der Bildschirm des Coworkers, dem das Ticket zugewiesen ist.",
+            "unavailable": "Kein Bildschirm verfügbar",
+            "unavailableHint": "Dieser Coworker hat keinen Computer, oder seine Maschine hat keinen Bildschirm. Sein Browser und Vorschauen erscheinen hier, sobald er einen hat.",
+            "disconnected": "Der Bildschirm wurde getrennt",
+            "disconnectedHint": "Verbinde neu, um weiter zuzusehen."
+        },
+        "tasks": {
+            "title": "{count, plural, one {Delegierte Teilaufgabe} other {Delegierte Teilaufgaben}}",
+            "executor": "{name} ({model})",
+            "result": "Ergebnis",
+            "status": {
+                "queued": "In der Warteschlange",
+                "waiting": "Wartet auf den Worktree",
+                "running": "Läuft",
+                "done": "Erledigt",
+                "error": "Fehlgeschlagen",
+                "stopped": "Gestoppt"
+            },
+            "selection": {
+                "explicit": "vom Coworker gewählt",
+                "rule": "nach deiner Regel gewählt",
+                "own": "mit dem Modell des Coworkers"
+            }
+        },
+        "openWorkspace": "Arbeitsbereich öffnen"
     }
 }

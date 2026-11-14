@@ -49,7 +49,7 @@ export function workTools(ctx: RunContext): ToolSet {
         }),
         work_create_issue: tool({
             description:
-                "Create an issue, or a sub-issue with parentRef, to split and delegate work: an assigned coworker is woken to work on it. Assigned issues start in todo, others in backlog. Write a description the assignee can act on alone.",
+                "Create an issue, or a sub-issue with parentRef, to split and delegate work: an assigned coworker is woken to work on it. Assigned issues start in todo, others in backlog. Write a description the assignee can act on alone. To continue the conversation itself as an issue, point the person to Continue as issue above it instead.",
             inputSchema: z.object({
                 title: z.string().min(1).max(300),
                 description: z.string().max(100_000).optional(),

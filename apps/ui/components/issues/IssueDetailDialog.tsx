@@ -23,6 +23,8 @@ import { AlertTriangleIcon, LinkIcon, TicketIcon } from '@/lib/icons'
 import { shownRunFailure } from '@/lib/work/run-failure'
 import { parseIssueRef, type IssueStatus, type IssueSummary } from '@lumvika/contracts'
 import { useTranslations } from 'next-intl'
+import Link from 'next/link'
+import { issueWorkspaceHref } from '@/components/issues/issue-workspace-href'
 import { useState } from 'react'
 import { toast } from 'sonner'
 
@@ -52,6 +54,7 @@ export function IssueDetailDialog({ issueRef, onOpenChange, onIssueChange, onOpe
 
 function IssueDetailBody({ issueRef, onIssueChange, onOpenIssue }: { issueRef: string; onIssueChange?: (issue: IssueSummary) => void; onOpenIssue: (issue: IssueSummary) => void }) {
     const t = useTranslations('issues.detail')
+    const tWorkspace = useTranslations('issues.workspace')
     const { meId } = useWorkMembers()
     const detail = useIssueDetail(issueRef, onIssueChange)
     const [tab, setTab] = useState<'comments' | 'activity'>('comments')
@@ -104,6 +107,9 @@ function IssueDetailBody({ issueRef, onIssueChange, onOpenIssue }: { issueRef: s
                     <IssueStatusBadge status={issue.status} />
                     <Button type="button" variant="ghost" size="icon-xs" onClick={() => void copyLink()} aria-label={t('copyLink')} title={t('copyLink')} className="text-muted-foreground">
                         <LinkIcon />
+                    </Button>
+                    <Button asChild variant="outline" size="xs" className="ml-auto">
+                        <Link href={issueWorkspaceHref(issue.ref)}>{tWorkspace('openWorkspace')}</Link>
                     </Button>
                 </div>
                 <IssueTitleEditor title={issue.title} onSave={title => detail.update({ title })} />

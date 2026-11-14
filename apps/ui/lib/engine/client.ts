@@ -1,5 +1,12 @@
 import {
     ENGINE_CAPABILITY_DESKTOP,
+    ENGINE_CAPABILITY_ISSUE_WORKSPACES,
+    issueDraftSchema,
+    issueTerminalResultSchema,
+    issueWorkspaceStateSchema,
+    type IssueDraft,
+    type IssueTerminalResult,
+    type IssueWorkspaceState,
     ENGINE_CAPABILITY_OPENCODE,
     ENGINE_CAPABILITY_CUSTOM,
     customProbeResultSchema,
@@ -847,6 +854,38 @@ export async function runScheduleNow(conn: EngineConnection, agentId: string, sl
 export type IssueRunOutcome = { started: true; runId: string; sessionId: string } | { started: false; reason: string; runId?: string }
 
 // A 404 is an engine that predates issue runs: the engine answers 200 for anything it knows.
+// --- Issue workspaces (folder or git worktree per issue) ---
+
+export async function draftIssueFromSession(conn: EngineConnection, agentId: string, sessionId: string): Promise<IssueDraft> {
+    return request(conn, `/agents/${encodeURIComponent(agentId)}/sessions/${encodeURIComponent(sessionId)}/issue-draft`, { method: 'POST', signal: AbortSignal.timeout(150_000) }, d => issueDraftSchema.parse((d as { draft: unknown }).draft))
+}
+
+export async function getIssueWorkspace(conn: EngineConnection, issueId: string): Promise<IssueWorkspaceState | null> {
+    const res = await fetchEngine(`${conn.baseUrl}/issues/${encodeURIComponent(issueId)}/workspace`, { headers: buildHeaders(conn), cache: 'no-store' })
+    if (res.status === 404) return null
+    if (!res.ok) throw new EngineRequestError(`lumvika-engine issue workspace ${issueId} failed: ${res.status} ${await res.text().catch(() => '')}`, res.status)
+    return issueWorkspaceStateSchema.parse(await res.json())
+}
+
+export async function runIssueTerminal(conn: EngineConnection, issueId: string, command: string): Promise<IssueTerminalResult> {
+    return request(conn, `/issues/${encodeURIComponent(issueId)}/terminal`, { method: 'POST', body: JSON.stringify({ command }), signal: AbortSignal.timeout(140_000) }, d => issueTerminalResultSchema.parse(d))
+}
+
+export type RemoveIssueWorkspaceOutcome = { removed: true } | { removed: false; reason: string }
+
+export async function removeIssueWorkspace(conn: EngineConnection, issueId: string, force: boolean): Promise<RemoveIssueWorkspaceOutcome> {
+    const res = await fetchEngine(`${conn.baseUrl}/issues/${encodeURIComponent(issueId)}/workspace${force ? '?force=1' : ''}`, { method: 'DELETE', headers: buildHeaders(conn) })
+    if (res.status === 409) return { removed: false, reason: ((await res.json().catch(() => ({}))) as { error?: string }).error ?? 'dirty' }
+    if (!res.ok) throw new EngineRequestError(`lumvika-engine issue workspace ${issueId} failed: ${res.status} ${await res.text().catch(() => '')}`, res.status)
+    return { removed: true }
+}
+
+export const issueFilesBase = (issueId: string) => `/issues/${encodeURIComponent(issueId)}/files`
+
+export async function supportsIssueWorkspaces(conn: EngineConnection): Promise<boolean> {
+    return (await engineCapabilities(conn)).has(ENGINE_CAPABILITY_ISSUE_WORKSPACES)
+}
+
 export async function startIssueRun(conn: EngineConnection, agentId: string, run: IssueRunRequest): Promise<IssueRunOutcome> {
     return request(conn, `/agents/${encodeURIComponent(agentId)}/issue-runs`, { method: 'POST', body: JSON.stringify(run) }, d => d as IssueRunOutcome)
 }

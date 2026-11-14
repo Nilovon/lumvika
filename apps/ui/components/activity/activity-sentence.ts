@@ -29,6 +29,7 @@ export const SENTENCE_KEYS = {
     'issue.checked_out': 'issueCheckedOut',
     'issue.released': 'issueReleased',
     'issue.run_failed': 'issueRunFailed',
+    'issue.workspace_removed': 'issueWorkspaceRemoved',
     'goal.created': 'goalCreated',
     'goal.updated': 'goalUpdated',
     'goal.status_changed': 'goalStatusChanged',

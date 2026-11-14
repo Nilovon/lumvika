@@ -19,14 +19,21 @@ export function ProjectAboutForm({ project, disabled, onSaved }: { project: Proj
     const [name, setName] = useState(project.name)
     const [description, setDescription] = useState(project.description ?? '')
     const [instructions, setInstructions] = useState(project.instructions ?? '')
+    const [repository, setRepository] = useState(project.repository ?? '')
+    const [repositoryBranch, setRepositoryBranch] = useState(project.repositoryBranch ?? '')
     const [saving, setSaving] = useState(false)
-    const dirty = name.trim() !== project.name || description.trim() !== (project.description ?? '') || instructions.trim() !== (project.instructions ?? '')
+    const dirty =
+        name.trim() !== project.name ||
+        description.trim() !== (project.description ?? '') ||
+        instructions.trim() !== (project.instructions ?? '') ||
+        repository.trim() !== (project.repository ?? '') ||
+        repositoryBranch.trim() !== (project.repositoryBranch ?? '')
 
     const submit = async (event: FormEvent) => {
         event.preventDefault()
         if (!dirty || !name.trim() || saving) return
         setSaving(true)
-        const result = await updateProjectAction(project.id, { name: name.trim(), description: description.trim() || null, instructions: instructions.trim() || null })
+        const result = await updateProjectAction(project.id, { name: name.trim(), description: description.trim() || null, instructions: instructions.trim() || null, repository: repository.trim() || null, repositoryBranch: repositoryBranch.trim() || null })
         setSaving(false)
         if (!result.ok) {
             toast.error(errorText(result))
@@ -60,6 +67,11 @@ export function ProjectAboutForm({ project, disabled, onSaved }: { project: Proj
                     maxLength={50_000}
                     disabled={disabled}
                 />
+            </OverviewSection>
+
+            <OverviewSection title={t('repositoryTitle')} description={t('repositoryExplainer')}>
+                <Input id="project-repository" label={t('repositoryLabel')} optional value={repository} onChange={event => setRepository(event.target.value)} placeholder={t('repositoryPlaceholder')} maxLength={1000} disabled={disabled} autoComplete="off" spellCheck={false} />
+                <Input id="project-repository-branch" label={t('repositoryBranchLabel')} optional value={repositoryBranch} onChange={event => setRepositoryBranch(event.target.value)} placeholder={t('repositoryBranchPlaceholder')} maxLength={200} disabled={disabled || !repository.trim()} autoComplete="off" spellCheck={false} />
             </OverviewSection>
 
             {!disabled && (

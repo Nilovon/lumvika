@@ -483,5 +483,9 @@
     "composioNotConfigured": "Save a Composio API key first.",
     "composioUnknownToolkit": "No service of the catalog connects through this Composio toolkit.",
     "composioInvalidAuthConfig": "An auth config id looks like ac_ followed by letters and digits.",
-    "composioRejected": "Composio refused: {message}"
+    "composioRejected": "Composio refused: {message}",
+    "engineTooOldForIssueWorkspaces": "This workspace's machine runs an engine too old for issue workspaces. Update it from Servers, then try again.",
+    "issueDraftFailed": "The coworker could not draft an issue from this conversation. Try again, or write the issue yourself.",
+    "issueWorkspaceDirty": "The workspace still holds work that is not saved: {reason}",
+    "noCoworkerOnIssue": "Only the coworker assigned to this issue can work in its workspace: assign one first."
 }

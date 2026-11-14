@@ -79,7 +79,7 @@ describe('retryIssueRun', () => {
 
         expect(await retryIssueRun(scope, 'anna', 'issue-1')).toEqual({ started: true })
 
-        expect(startIssueRun).toHaveBeenCalledWith(conn, 'eng-ada', { ref: 'ENG-12', title: 'Write the launch post', reason: 'heartbeat' })
+        expect(startIssueRun).toHaveBeenCalledWith(conn, 'eng-ada', { ref: 'ENG-12', title: 'Write the launch post', reason: 'heartbeat', issueId: 'issue-1', repository: null })
         expect(rows.activity_events).toHaveLength(1)
         expect(rows.notifications).toEqual([])
     })

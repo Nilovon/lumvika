@@ -69,6 +69,8 @@ export function toProjectDetail(row: ProjectRow, issueCounts: IssueCounts, acces
         ...toProjectSummary(row, issueCounts, access),
         instructions: row.instructions,
         monthlyBudgetMicros: row.monthly_budget_micros,
+        repository: row.repository,
+        repositoryBranch: row.repository_branch,
         createdBy: row.created_by,
         members: members.map(toProjectMember),
     }
@@ -97,7 +99,7 @@ export function toIssueSummary(row: IssueSummaryRow, projectKey: string): IssueS
     }
 }
 
-export function toIssueDetail(row: IssueRow, projectKey: string, subIssues: IssueSummary[], projectRestricted = false): IssueDetail {
+export function toIssueDetail(row: IssueRow, projectKey: string, subIssues: IssueSummary[], projectRestricted = false, repository: string | null = null): IssueDetail {
     return {
         ...toIssueSummary(row, projectKey),
         description: row.description,
@@ -106,6 +108,8 @@ export function toIssueDetail(row: IssueRow, projectKey: string, subIssues: Issu
         sessionId: row.session_id,
         subIssues,
         projectRestricted,
+        originSessionId: row.origin_session_id,
+        repository,
     }
 }
 

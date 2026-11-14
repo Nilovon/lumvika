@@ -17,6 +17,8 @@ export const PROJECT_COLUMNS = [
     'lead_agent_id',
     'monthly_budget_micros',
     'target_date',
+    'repository',
+    'repository_branch',
     'created_by',
     'archived_at',
     'created_at',
@@ -52,6 +54,7 @@ export const ISSUE_COLUMNS = [
     'completed_at',
     'created_at',
     'updated_at',
+    'origin_session_id',
 ] as const
 export type IssueRow = Pick<TableRow<'issues'>, (typeof ISSUE_COLUMNS)[number]>
 

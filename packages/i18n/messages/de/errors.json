@@ -476,5 +476,9 @@
     "composioNotConfigured": "Speichere zuerst einen Composio-API-Schlüssel.",
     "composioUnknownToolkit": "Kein Dienst des Katalogs verbindet sich über dieses Composio-Toolkit.",
     "composioInvalidAuthConfig": "Eine Auth-Config-ID sieht aus wie ac_ gefolgt von Buchstaben und Ziffern.",
-    "composioRejected": "Composio hat abgelehnt: {message}"
+    "composioRejected": "Composio hat abgelehnt: {message}",
+    "engineTooOldForIssueWorkspaces": "Die Maschine dieses Workspace hat eine Engine, die zu alt für Ticket-Arbeitsbereiche ist. Aktualisiere sie unter Server und versuch es dann noch einmal.",
+    "issueDraftFailed": "Der Coworker konnte aus diesem Gespräch kein Ticket entwerfen. Versuch es noch einmal oder schreib das Ticket selbst.",
+    "issueWorkspaceDirty": "Der Arbeitsbereich enthält noch ungesicherte Arbeit: {reason}",
+    "noCoworkerOnIssue": "Nur der Coworker, dem dieses Ticket zugewiesen ist, kann in seinem Arbeitsbereich arbeiten: Weise zuerst einen zu."
 }

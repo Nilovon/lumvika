@@ -1,6 +1,7 @@
 import 'server-only'
 
-import { SYSTEM_AUTHOR, formatIssueRef, type IssuePriority, type IssueStatus } from '@lumvika/contracts'
+import { SYSTEM_AUTHOR, formatIssueRef, type IssuePriority, type IssueRepository, type IssueStatus } from '@lumvika/contracts'
+import { issueRepositoryOf } from '@/app/api/_services/work/issue-repository'
 
 import { authorMayWake, reactToIssueChange } from '@/app/api/_services/work/issue-effects.service'
 import { releaseIssue } from '@/app/api/_services/work/issues.service'
@@ -25,7 +26,7 @@ const STATUS_RANK: Record<(typeof QUEUED_STATUSES)[number], number> = { in_progr
 const PRIORITY_RANK: Record<IssuePriority, number> = { urgent: 0, high: 1, medium: 2, low: 3, none: 4 }
 
 export type QueuedCoworker = { agentId: string; skipRefs: string[]; wokenAt?: Record<string, string> }
-export type QueuedRun = { agentId: string; ref: string; title: string }
+export type QueuedRun = { agentId: string; ref: string; title: string; issueId: string; repository: IssueRepository | null }
 
 type Held = { id: string; checkout_run_id: string | null; checked_out_at?: string | null }
 
@@ -195,9 +196,10 @@ export async function nextIssuesFor(scope: WorkScope, coworkers: readonly Queued
             status: [...QUEUED_STATUSES],
             checkout_run_id: { isNull: true },
         }),
-        selectMany(db, 'projects', ['id', 'key', 'archived_at'] as const, { workspace_id: scope.workspaceId }),
+        selectMany(db, 'projects', ['id', 'key', 'archived_at', 'repository', 'repository_branch'] as const, { workspace_id: scope.workspaceId }),
     ])
     const keyOf = new Map((projects ?? []).filter(project => !project.archived_at).map(project => [project.id, project.key]))
+    const repositoryOf = new Map((projects ?? []).map(project => [project.id, issueRepositoryOf(project)]))
     const open = (issues ?? []).filter(issue => keyOf.has(issue.project_id))
     if (open.length === 0) return []
 
@@ -213,7 +215,7 @@ export async function nextIssuesFor(scope: WorkScope, coworkers: readonly Queued
         const touches = touchesOf.get(issue.id)
         if (skippedByCooldown(coworkerOf.get(engineAgentId), ref, touches)) continue
         if (!isDue(issue, touches, now)) continue
-        runs.set(engineAgentId, { agentId: engineAgentId, ref, title: issue.title })
+        runs.set(engineAgentId, { agentId: engineAgentId, ref, title: issue.title, issueId: issue.id, repository: repositoryOf.get(issue.project_id) ?? null })
     }
     return [...runs.values()]
 }

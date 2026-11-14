@@ -311,6 +311,15 @@
                 "blurb": "Sicher nach einem Schlüssel fragen",
                 "help": "Erlaubt dem Coworker, anzuhalten und dich in einem maskierten Formular nach einem API-Schlüssel oder Token zu fragen. Der Wert wird als Coworker-Variable gespeichert und gelangt nie in die Unterhaltung."
             }
+        },
+        "delegation": {
+            "title": "Ausführende selbst wählen",
+            "offHint": "Aus: Eine delegierte Teilaufgabe läuft mit dem Modell dieses Coworkers, außer er nennt einen Ausführenden wie Claude Code, Codex oder OpenCode.",
+            "onHint": "An: Nennt dieser Coworker keinen Ausführenden, gibt er eine Teilaufgabe an den ersten unten angehakten, der laufen kann. Ein genannter Ausführender wird nie gegen einen anderen getauscht.",
+            "executorsHint": "Ausführende, die er wählen darf, in der Reihenfolge deiner Haken:",
+            "loading": "Verbindungen werden geladen…",
+            "noConnections": "Keine angemeldete Verbindung in diesem Workspace. Verbinde zuerst eine unter KI-Verbindungen.",
+            "position": "#{position}"
         }
     },
     "agentPanelTriggers": {
