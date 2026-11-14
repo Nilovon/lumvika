@@ -1,6 +1,7 @@
 import { loadManifest, markComposioAuthorized } from '@/app/api/_services/services.service'
 import { type ComposioConnectedAccount, getConnectedAccount } from '@/lib/composio/client'
 import { type ComposioOAuthContext, encodeComposioContext } from '@/lib/composio/oauth'
+import { resolveAuthConfigId } from '@/lib/composio/settings'
 import { mintCallbackGrant } from '@/lib/oauth/mobile-ticket'
 import { parkSignIn } from '@/lib/oauth/pending-grant'
 import { serviceManifestSchema } from '@/lib/services/manifest'
@@ -12,6 +13,7 @@ vi.mock('next/headers', () => ({ cookies: vi.fn() }))
 vi.mock('@/app/api/_auth/access', () => ({ requireAgentWorkspaceId: vi.fn(async () => 7), workspaceActor: (workspaceId: number) => ({ kind: 'workspace', workspaceId }) }))
 vi.mock('@/app/api/_services/services.service', () => ({ markComposioAuthorized: vi.fn(), loadManifest: vi.fn() }))
 vi.mock('@/lib/oauth/pending-grant', () => ({ parkSignIn: vi.fn() }))
+vi.mock('@/lib/composio/settings', () => ({ resolveAuthConfigId: vi.fn() }))
 vi.mock('@/lib/composio/client', async importOriginal => ({ ...(await importOriginal<typeof import('@/lib/composio/client')>()), getConnectedAccount: vi.fn() }))
 
 const STATE = 'state-1'
@@ -60,6 +62,7 @@ beforeEach(() => {
     vi.mocked(cookies).mockResolvedValue({ get: (name: string) => (jar[name] === undefined ? undefined : { name, value: jar[name] }) } as never)
     vi.mocked(getConnectedAccount).mockResolvedValue(ACTIVE)
     vi.mocked(loadManifest).mockResolvedValue(MANIFEST)
+    vi.mocked(resolveAuthConfigId).mockImplementation(async composio => composio.authConfigId)
 })
 
 afterEach(() => {
@@ -68,6 +71,24 @@ afterEach(() => {
 })
 
 describe('GET /api/oauth/composio/callback', () => {
+    it.each(['', 'ac_catalog'])('accepts the configured Outlook auth config when the catalog contains %j', async catalogId => {
+        const manifest = serviceManifestSchema.parse({
+            slug: 'outlook',
+            name: 'Outlook',
+            authMethods: [{ id: 'composio', kind: 'composio', composio: { toolkit: 'outlook', authConfigId: catalogId }, mcpServers: [{ name: 'outlook', transport: 'http', url: 'https://lumvika.test/api/mcp/composio/outlook' }] }],
+        })
+        vi.mocked(loadManifest).mockResolvedValue(manifest)
+        vi.mocked(resolveAuthConfigId).mockResolvedValue('ac_outlook_admin')
+        vi.mocked(getConnectedAccount).mockResolvedValue({ ...ACTIVE, authConfigId: 'ac_outlook_admin', toolkit: 'outlook' })
+        withContext({ ...CONTEXT, key: 'outlook', toolkit: 'outlook', serverName: 'outlook' })
+
+        const res = await callback({ state: STATE, status: 'success' })
+
+        expect(await res.text()).toContain('composio-oauth-success')
+        expect(resolveAuthConfigId).toHaveBeenCalledWith(manifest.authMethods[0].composio)
+        expect(markComposioAuthorized).toHaveBeenCalledWith('agent-1', 'outlook', 'ca_1', undefined, { kind: 'workspace', workspaceId: 7 })
+    })
+
     it('marks the service connected once the account is verified active', async () => {
         withContext(CONTEXT)
 
@@ -169,6 +190,17 @@ describe('GET /api/oauth/composio/callback', () => {
         expect(markComposioAuthorized).not.toHaveBeenCalled()
     })
 
+    it('rejects the catalog auth config when the install has configured an override', async () => {
+        vi.mocked(resolveAuthConfigId).mockResolvedValue('ac_set_by_admin')
+        withContext(CONTEXT)
+
+        const res = await callback({ state: STATE, status: 'success' })
+
+        expect(await res.text()).toContain('Connection mismatch, please retry')
+        expect(markComposioAuthorized).not.toHaveBeenCalled()
+        expect(deletesStateCookie(res)).toBe(true)
+    })
+
     it('polls a pending account until it turns active', async () => {
         vi.mocked(getConnectedAccount)
             .mockResolvedValueOnce({ ...ACTIVE, status: 'INITIALIZING' })
@@ -221,6 +253,8 @@ describe('GET /api/oauth/composio/callback', () => {
     })
 
     it('parks the checked account of a valid mobile grant for the app to claim, and marks nothing yet', async () => {
+        vi.mocked(resolveAuthConfigId).mockResolvedValue('ac_set_by_admin')
+        vi.mocked(getConnectedAccount).mockResolvedValue({ ...ACTIVE, authConfigId: 'ac_set_by_admin' })
         withContext({ ...CONTEXT, mobileGrant: mintCallbackGrant({ agentId: CONTEXT.agentId, workspaceId: 7, userId: 'user-1', jti: 'row-1' }) })
 
         const res = await callback({ state: STATE, status: 'success' })

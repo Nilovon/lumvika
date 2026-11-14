@@ -1,6 +1,7 @@
 import { parseServiceRegistryKey } from '@lumvika/contracts'
 import { loadManifest, markComposioAuthorized } from '@/app/api/_services/services.service'
 import { composioUserId, getConnectedAccount } from '@/lib/composio/client'
+import { resolveAuthConfigId } from '@/lib/composio/settings'
 import { COMPOSIO_COOKIE_PATH, COMPOSIO_COOKIE_PREFIX, type ComposioOAuthContext, decodeComposioContext } from '@/lib/composio/oauth'
 import { oauthPopupResponse } from '@/lib/oauth/popup-result'
 import { appReturnUrl } from '@/lib/oauth/app-return'
@@ -79,7 +80,7 @@ export async function GET(req: Request) {
         const userId = composioUserId(ctx.agentId, parseServiceRegistryKey(ctx.key).instanceId)
         const method = (await loadManifest(ctx.key))?.authMethods.find(m => m.kind === 'composio' && m.composio)
         if (!method?.composio) return finish({ ok: false, error: `${ctx.key} has no Composio connection to set up.` })
-        const authConfigId = method.composio.authConfigId
+        const authConfigId = await resolveAuthConfigId(method.composio)
         let account = await getConnectedAccount(ctx.connectedAccountId)
         for (let attempt = 1; account.status !== 'ACTIVE' && account.status !== 'FAILED' && attempt < ACTIVE_POLL_ATTEMPTS; attempt++) {
             await sleep(ACTIVE_POLL_DELAY_MS)
