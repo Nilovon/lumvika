@@ -17,6 +17,7 @@ import { skillProposalRoutes } from './routes/skill-proposals.js'
 import { scheduleRoutes } from './routes/schedules.js'
 import { triggerRoutes } from './routes/triggers.js'
 import { issueRunRoutes } from './routes/issue-runs.js'
+import { issueRoutes } from './routes/issues.js'
 import { runRoutes, usageRoutes } from './routes/runs.js'
 import { statsRoutes } from './routes/stats.js'
 import { rewindRoutes } from './routes/rewind.js'
@@ -86,6 +87,7 @@ export function createServer(): Hono {
             return workspaceDir(id)
         })
     )
+    api.route('/issues', issueRoutes)
     api.route('/shared/files', createFilesRouter(() => sharedDir()))
     api.route('/shared/data', createDataRouter(() => getSharedDb(), SHARED_HIDDEN_TABLES, () => listAgentIdsOnDisk()))
     api.route('/brain', brainRoutes)

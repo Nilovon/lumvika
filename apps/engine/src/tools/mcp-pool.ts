@@ -123,7 +123,8 @@ export async function acquireMcp(agentId: string, server: McpServer, spawn: McpS
 // agent process (PATH, HOME, locale…), the agent's keys, and its workspace as the working
 // directory. Never the engine's secrets, which a package fetched from npm has no business reading.
 export function agentMcpSpawn(agent: Pick<LoadedAgent, 'id' | 'env' | 'config'>): McpSpawn {
-    const { cwd, env } = agentProcessEnv(agent)
+    // A pooled server outlives the run that started it: it stays in the agent's own workspace.
+    const { cwd, env } = agentProcessEnv({ ...agent, workDir: undefined })
     return { cwd, env: childProcessEnv(env) }
 }
 

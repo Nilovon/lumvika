@@ -36,6 +36,8 @@ memory/<id>.md          durable memories (markdown + frontmatter)
 
 Alongside the per-agent dirs, `LUMVIKA_DATA_DIR/shared/` is a global space every agent can read and write through the `shared_*` tools — use it to pass files between agents.
 
+Issue work lives beside them. `LUMVIKA_DATA_DIR/issues/<issueId>/` is the workspace of one hub issue: `files/` for an issue without a repository, or `repo/`, a git worktree on the branch `lumvika/<ref>` when its project names a repository (a clone URL, cloned once under `repos/`, or a path on this machine, used where it is: `git worktree add` never touches its working tree). An issue run works there (cwd of the shell, root of the `fs_` tools), and so does every executor it delegates to; a delegated task asked to run `separate` gets `tasks/<taskId>/`, a worktree on a branch of its own. `workspace.json` records the repository and the base commit, `tasks.json` who ran which delegated subtask and how it ended. Nothing there is removed unless a person asks, and a worktree holding unsaved work is only removed when they confirm losing it.
+
 The libSQL database (`LUMVIKA_DATA_DIR/lumvika.db`) holds only what needs query or RAG: conversation `sessions` + `messages`, the `memories` vector + FTS index (each row points back to its `.md` file), a light `agents` index, and `runs` audit logs.
 
 ## Data-dir migrations
@@ -100,6 +102,11 @@ POST   /agents/:id/memories/recall
 GET    /agents/:id/skills                    POST /agents/:id/skills
 GET    /agents/:id/skills/:slug              PATCH /agents/:id/skills/:slug
 POST   /agents/:id/issue-runs                start a headless run on an issue the hub woke the agent for
+POST   /agents/:id/sessions/:sid/issue-draft draft an issue (title, description, acceptance criteria) from a conversation
+GET    /issues/:issueId/workspace            kind, git branch, status and diff, delegated tasks of an issue workspace
+DELETE /issues/:issueId/workspace            remove it (409 while it holds unsaved work, ?force=1 to confirm)
+POST   /issues/:issueId/terminal             run one command in it, under the shell_exec policy
+GET    /issues/:issueId/files   /read   /raw  (and the other file routes)   the issue workspace
 GET    /agents/:id/files   /read   /raw       PUT /agents/:id/files   POST /raw /move /dir   DELETE   (private workspace)
 GET    /shared/files       /read   /raw       PUT /shared/files       POST /raw /move /dir   DELETE   (shared space)
 ```
@@ -116,7 +123,7 @@ curl -X POST localhost:3000/agents -H 'content-type: application/json' -d '{
 
 ## Tools and self-improvement
 
-Each agent gets a tool set gated by `config.json`: `filesystem` (jailed to its private `workspace/`, with `fs_edit` surgical edits and `fs_search` regex grep), `shared` (`shared_read/write/list/edit/search` on the global `shared/` space all agents share), `shell`, `web` (`web_fetch`, `web_search`, `download`), `memory` (`memory_write` / `memory_recall`), `skills` (`skill_read/create/update/delete/list`), `self` (`tool_install` to npm-install into its workspace, `mcp_register` to add an MCP server), `delegate` (`delegate_task` spawns an ephemeral sub-agent), `work` (`work_inbox`, `work_checkout`, `work_update_status`… on the issues of the workspace's projects, answered by the hub; every few minutes the scheduler asks the hub which idle agent has an issue waiting and starts an issue run for it), `browser` (`browser_navigate` via a windowed Chromium on a virtual display, patched by patchright, with a persistent profile per agent — needs `lumvika install-browser`), and `vision` (`vision_analyze` on workspace images). After each run a curator can distil a memory or a new skill automatically (`selfImprovement` flags).
+Each agent gets a tool set gated by `config.json`: `filesystem` (jailed to its private `workspace/`, with `fs_edit` surgical edits and `fs_search` regex grep), `shared` (`shared_read/write/list/edit/search` on the global `shared/` space all agents share), `shell`, `web` (`web_fetch`, `web_search`, `download`), `memory` (`memory_write` / `memory_recall`), `skills` (`skill_read/create/update/delete/list`), `self` (`tool_install` to npm-install into its workspace, `mcp_register` to add an MCP server), `delegate` (`delegate_tasks` hands bounded subtasks to ephemeral executors: the coworker's own model, a box connection it names from `delegate_executors`, or one the owner's `delegation` rule picks; one level deep, never swapped for another executor without a word), `work` (`work_inbox`, `work_checkout`, `work_update_status`… on the issues of the workspace's projects, answered by the hub; every few minutes the scheduler asks the hub which idle agent has an issue waiting and starts an issue run for it), `browser` (`browser_navigate` via a windowed Chromium on a virtual display, patched by patchright, with a persistent profile per agent — needs `lumvika install-browser`), and `vision` (`vision_analyze` on workspace images). After each run a curator can distil a memory or a new skill automatically (`selfImprovement` flags).
 
 Shell and install run inside the agent workspace with a command-policy denylist. Run the engine in its own container (see Dockerfile) so arbitrary shell stays contained.
 

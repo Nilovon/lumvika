@@ -4,7 +4,7 @@ import { resolve } from 'node:path'
 import { migrate } from '../db/migrate.js'
 import { latestVersion } from '../db/ladder.js'
 import { foldAgentKeysIntoConnections } from '../connections/migrate.js'
-import { agentsDir, boxPlanPath, configPath, isPathSegment, mcpDir, mcpPackagesDir } from '../config/paths.js'
+import { agentsDir, boxPlanPath, configPath, isPathSegment, issuesDir, mcpDir, mcpPackagesDir, reposDir } from '../config/paths.js'
 import { logger } from '../lib/logger.js'
 
 const isMissing = (err: unknown): boolean => (err as NodeJS.ErrnoException).code === 'ENOENT'
@@ -96,6 +96,16 @@ export const DATA_DIR_MIGRATIONS: DataDirMigration[] = [
                 }
                 await chmodRegular(mcp, 0o700, 'dir')
             }
+        },
+    },
+    {
+        // Where issue workspaces live (a folder or a git worktree per issue) and the clones they are
+        // cut from. An engine from before this step never reads them.
+        version: 5,
+        id: 'issue-workspaces',
+        up: async () => {
+            await mkdir(issuesDir(), { recursive: true, mode: 0o700 })
+            await mkdir(reposDir(), { recursive: true, mode: 0o700 })
         },
     },
 ]

@@ -42,6 +42,16 @@ export const brainDbDir = () => resolve(dataDir(), 'brain-db')
 
 export const brainDbPath = () => resolve(brainDbDir(), 'brain.db')
 
+// One folder per issue a coworker works on: its files, or a git worktree on a branch of its own,
+// shared by the coworker and every executor it delegates to. Keyed by the hub's issue id.
+export const issuesDir = () => resolve(dataDir(), 'issues')
+
+export const issueDir = (issueId: string) => resolve(issuesDir(), pathSegment(issueId, 'issue id'))
+
+// The clones the engine makes of a repository named by URL, one per URL, that issue worktrees are
+// cut from. A repository named by a path on this machine is used where it is, never cloned.
+export const reposDir = () => resolve(dataDir(), 'repos')
+
 export const agentDir = (id: string) => resolve(agentsDir(), pathSegment(id, 'agent id'))
 
 export const connectionsDir = () => resolve(dataDir(), 'connections')

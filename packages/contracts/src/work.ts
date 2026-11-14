@@ -78,11 +78,22 @@ export const ISSUE_WAKE_REASONS = ['assigned', 'ready', 'reopened', 'comment', '
 export const issueWakeReasonSchema = z.enum(ISSUE_WAKE_REASONS)
 export type IssueWakeReason = z.infer<typeof issueWakeReasonSchema>
 
+// Where the work of an issue happens on the engine: a folder of its own, and a git worktree on a
+// branch of its own when its project names a repository (a clone URL, or a path on the engine's
+// machine). Optional on the wire: an engine older than issue workspaces ignores it.
+export const issueRepositorySchema = z.object({
+    repository: z.string().min(1).max(1000),
+    baseBranch: z.string().min(1).max(200).nullable(),
+})
+export type IssueRepository = z.infer<typeof issueRepositorySchema>
+
 export const issueRunRequestSchema = z.object({
     ref: z.string().min(1).max(20),
     title: z.string().min(1).max(300),
     reason: issueWakeReasonSchema,
     note: z.string().max(2000).optional(),
+    issueId: z.string().min(1).max(64).optional(),
+    repository: issueRepositorySchema.nullable().optional(),
 })
 export type IssueRunRequest = z.infer<typeof issueRunRequestSchema>
 
@@ -149,6 +160,7 @@ export const ACTIVITY_ACTIONS = [
     'issue.checked_out',
     'issue.released',
     'issue.run_failed',
+    'issue.workspace_removed',
     'goal.created',
     'goal.updated',
     'goal.status_changed',
@@ -203,6 +215,8 @@ export type ProjectMember = z.infer<typeof projectMemberSchema>
 
 export const projectDetailSchema = projectSummarySchema.extend({
     instructions: z.string().nullable(),
+    repository: z.string().nullable(),
+    repositoryBranch: z.string().nullable(),
     monthlyBudgetMicros: z.number().nullable(),
     createdBy: z.string().nullable(),
     members: z.array(projectMemberSchema),
@@ -244,6 +258,10 @@ export const issueDetailSchema = issueSummarySchema.extend({
     subIssues: z.array(issueSummarySchema),
     // Its project is restricted: whoever may use a coworker it is assigned to can see the work.
     projectRestricted: z.boolean().optional(),
+    // The coworker conversation it was continued from, when it was ("Continue as issue").
+    originSessionId: z.string().nullable().optional(),
+    // The repository its project works on: the issue gets a worktree of it.
+    repository: z.string().nullable().optional(),
 })
 export type IssueDetail = z.infer<typeof issueDetailSchema>
 
@@ -359,6 +377,8 @@ const projectFieldsSchema = z.object({
     lead: workMemberRefSchema.nullable().optional(),
     monthlyBudgetMicros: budgetMicrosSchema.optional(),
     targetDate: isoDate.nullable().optional(),
+    repository: nullableText(1000).optional(),
+    repositoryBranch: nullableText(200).optional(),
 })
 
 export const createProjectInputSchema = projectFieldsSchema.extend({ key: projectKeySchema })

@@ -19,8 +19,9 @@ import { CLI_PROVIDERS, type LoadedAgent } from './types.js'
 import { turnOrder, type TurnOrder } from './turn-order.js'
 import type { RunTrigger } from '../runtime/context.js'
 
-function environmentNote(agentId: string, sharedDb: boolean): string {
+function environmentNote(agentId: string, sharedDb: boolean, workDir?: string): string {
     const sharedDbSentence = sharedDb ? ` The shared database of this space is at ${sharedDbPath()}, reachable from a script through the LUMVIKA_SHARED_DB environment variable.` : ''
+    if (workDir) return `For this run you work in the workspace of the issue you were woken for, ${workDir}, not in your own workspace (${workspaceDir(agentId)}). It is the working directory of shell_exec (its pwd) and its absolute path is in the LUMVIKA_WORKSPACE environment variable. Your fs_ tools are rooted there, and every executor you delegate to works there too. Everything the issue needs and everything it produces goes there: the person following the issue opens and downloads those files from the issue's page. Your shared_ tools are rooted in the shared space at ${sharedDir()}.${sharedDbSentence} Never treat install or system paths such as /opt/lumvika or the engine source tree as your workspace.`
     return `Your workspace is ${workspaceDir(agentId)}. It is the working directory of shell_exec (its pwd) and its absolute path is in the LUMVIKA_WORKSPACE environment variable. Your fs_ tools are rooted there; your shared_ tools are rooted in the shared space at ${sharedDir()}, which every coworker in this space can read and write.${sharedDbSentence} This is where your files live and where the user drops files for you. Never treat install or system paths such as /opt/lumvika or the engine source tree as your workspace — your files are never there. To find a file, prefer fs_list and fs_search over a raw shell find, and search the shared space with shared_list and shared_search.`
 }
 
@@ -321,7 +322,7 @@ export async function buildSystemPrompt(agent: LoadedAgent, trigger: RunTrigger 
     const stable = [
         section('identity', agent.soul.trim() || defaultSoul(agent.config)),
         section('vocabulary', VOCABULARY_NOTE),
-        section('environment', environmentNote(agent.id, cfg.sharedDb)),
+        section('environment', environmentNote(agent.id, cfg.sharedDb, agent.workDir)),
         CLI_PROVIDERS.has(provider) ? section('bridged_tools', cliBridgeNote(provider, cfg.web)) : '',
         section('operating_notes', operatingNotes(cfg.skills && agent.config.selfImprovement.enabled)),
         hasPendingSetup(agent) ? section('setup', setupNote(cfg.paidData)) : '',

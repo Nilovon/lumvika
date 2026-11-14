@@ -31,4 +31,7 @@ export type LoadedAgent = {
     brief?: StewardBrief
     // The assistant's context for this one run (the project of the conversation), the same way.
     assistantBrief?: AssistantBrief
+    // Where this one run works instead of the agent's own workspace: the folder or the worktree of
+    // the issue it was woken for. Set on a per-run copy, never on the cached agent.
+    workDir?: string
 }

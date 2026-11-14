@@ -8,8 +8,8 @@ export type AgentProcessEnv = { cwd: string; env: Record<string, string> }
 // own shell does: the agent's .env plus the paths the system prompt names. The base is left to the
 // caller: `childProcessEnv` in lib/child-env.ts for the engine's own spawns, the provider's own
 // allowlist for Claude. Nothing here or there carries the engine's configuration.
-export function agentProcessEnv(agent: Pick<LoadedAgent, 'id' | 'env' | 'config'>): AgentProcessEnv {
-    const cwd = workspaceDir(agent.id)
+export function agentProcessEnv(agent: Pick<LoadedAgent, 'id' | 'env' | 'config' | 'workDir'>): AgentProcessEnv {
+    const cwd = agent.workDir ?? workspaceDir(agent.id)
     mkdirSync(cwd, { recursive: true })
     mkdirSync(agentDataDir(agent.id), { recursive: true })
     const env: Record<string, string> = { ...agent.env, LUMVIKA_AGENT_DB: agentDataDbPath(agent.id), LUMVIKA_WORKSPACE: cwd }

@@ -9,7 +9,7 @@ const { beforeEach, describe, expect, it } = await import('vitest')
 const { chmod, mkdir, readFile, rm, stat, symlink, writeFile } = await import('node:fs/promises')
 const { existsSync } = await import('node:fs')
 const { LUMVIKA_CONNECTION_ID } = await import('@lumvika/contracts')
-const { agentEnvPath, agentDir, agentsDir, boxPlanPath, configPath, connectionsDir, connectionsMigratedPath, dataVersionPath, mcpDir, mcpPackagesDir, mcpPendingPath, mcpTokenPath } = await import('../config/paths.js')
+const { agentEnvPath, agentDir, agentsDir, issuesDir, reposDir, boxPlanPath, configPath, connectionsDir, connectionsMigratedPath, dataVersionPath, mcpDir, mcpPackagesDir, mcpPendingPath, mcpTokenPath } = await import('../config/paths.js')
 const { writeEnvFile, readEnvFile } = await import('../lib/env-file.js')
 const { raw } = await import('../db/client.js')
 const { buildCommit } = await import('../runtime/build-info.js')
@@ -185,7 +185,7 @@ describe('v3 to v4: secret-file-modes', () => {
         await legacyAgent('alpha')
         await writeDataVersion(3)
         await migrateDataDir()
-        expect(readDataVersion()).toBe(4)
+        expect(readDataVersion()).toBe(DATA_DIR_VERSION)
         expect(await mode(configPath('alpha'))).toBe(0o600)
         expect(await mode(mcpDir('alpha'))).toBe(0o700)
         expect(await mode(mcpTokenPath('alpha', 'srv'))).toBe(0o600)
@@ -229,6 +229,28 @@ describe('v3 to v4: secret-file-modes', () => {
     })
 })
 
+describe('v4 to v5: issue-workspaces', () => {
+    const issueWorkspaces = DATA_DIR_MIGRATIONS.find(s => s.id === 'issue-workspaces')!
+
+    it('creates the issue and repository folders, from v4', async () => {
+        await rm(issuesDir(), { recursive: true, force: true })
+        await rm(reposDir(), { recursive: true, force: true })
+        await writeDataVersion(4)
+        await migrateDataDir()
+        expect(readDataVersion()).toBe(5)
+        expect((await stat(issuesDir())).isDirectory()).toBe(true)
+        expect((await stat(reposDir())).isDirectory()).toBe(true)
+    })
+
+    it('replays without touching an issue folder already there', async () => {
+        await mkdir(resolve(issuesDir(), 'issue-1'), { recursive: true })
+        await writeFile(resolve(issuesDir(), 'issue-1', 'result.csv'), 'a,b\n', 'utf8')
+        await issueWorkspaces.up()
+        await issueWorkspaces.up()
+        expect(await readFile(resolve(issuesDir(), 'issue-1', 'result.csv'), 'utf8')).toBe('a,b\n')
+    })
+})
+
 // Append-only: a shipped step is never removed nor renamed, because a data-dir archived before it
 // still needs it. Updating this snapshot is the change to look at twice.
 describe('data-dir ladder', () => {
@@ -255,6 +277,10 @@ describe('data-dir ladder', () => {
             [
               4,
               "secret-file-modes",
+            ],
+            [
+              5,
+              "issue-workspaces",
             ],
           ]
         `)

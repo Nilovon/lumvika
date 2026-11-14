@@ -4,5 +4,5 @@ import { workspaceDir } from '../../config/paths.js'
 import type { RunContext } from '../../runtime/context.js'
 
 export function filesystemTools(ctx: RunContext): ToolSet {
-    return makeFsTools({ prefix: 'fs', label: 'coworker workspace', rootDir: workspaceDir(ctx.agent.id) })
+    return makeFsTools({ prefix: 'fs', label: 'coworker workspace', rootDir: ctx.agent.workDir ?? workspaceDir(ctx.agent.id) })
 }

@@ -56,6 +56,10 @@ export const ENGINE_CAPABILITY_ASSISTANT_SESSION_DELETE = 'assistant.sessions.de
 // a coworker assigned an issue on an engine without it is never woken.
 export const ENGINE_CAPABILITY_ISSUE_RUNS = 'issues.runs'
 
+// The engine keeps a folder or a git worktree per issue, reads it back (files, git status, diff,
+// delegated tasks) and drafts an issue from a conversation.
+export const ENGINE_CAPABILITY_ISSUE_WORKSPACES = 'issues.workspaces'
+
 // What the last `lumvika update` on a box did, as `/health` reports it.
 export const engineLastUpdateSchema = z.object({
     status: z.enum(['running', 'error', 'restarting', 'success']),

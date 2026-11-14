@@ -1,3 +1,4 @@
+import { issueRepositorySchema } from '@lumvika/contracts'
 import { z } from 'zod'
 import { getAgent } from '../agents/registry.js'
 import { env } from '../config/env.js'
@@ -12,7 +13,7 @@ const SWEEP_INTERVAL_MS = 5 * 60_000
 const REWAKE_COOLDOWN_MS = 60 * 60_000
 const TIMEOUT_MS = 20_000
 
-const queueSchema = z.object({ runs: z.array(z.object({ agentId: z.string(), ref: z.string(), title: z.string() })) })
+const queueSchema = z.object({ runs: z.array(z.object({ agentId: z.string(), ref: z.string(), title: z.string(), issueId: z.string().optional(), repository: issueRepositorySchema.nullable().optional() })) })
 
 let lastSweepAt = 0
 let sweeping = false
@@ -56,7 +57,7 @@ export async function sweepIssueQueue(agentIds: string[], now = Date.now()): Pro
     for (const run of runs) {
         if (!idle.has(run.agentId)) continue
         try {
-            const outcome = await fireIssueRun(run.agentId, { ref: run.ref, title: run.title, reason: 'heartbeat' })
+            const outcome = await fireIssueRun(run.agentId, { ref: run.ref, title: run.title, reason: 'heartbeat', issueId: run.issueId, repository: run.repository })
             if (!outcome.started) logger.debug({ agent: run.agentId, issue: run.ref, reason: outcome.reason }, 'issue run skipped')
         } catch (err) {
             logger.error({ agent: run.agentId, issue: run.ref, err: String(err) }, 'issue run failed to start')

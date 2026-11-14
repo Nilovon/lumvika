@@ -48,6 +48,10 @@ vi.mock('./headless-run.js', () => ({
     },
 }))
 
+vi.mock('./issue-workspace.js', () => ({
+    ensureIssueWorkspace: async ({ issueId, ref }: { issueId: string; ref: string }) => ({ issueId, ref, kind: 'files', workDir: `/ws/${issueId}`, branch: null, error: null }),
+}))
+
 const { afterEach, beforeEach, describe, expect, it } = await import('vitest')
 const { buildIssueRunMessage, fireIssueRun, issueRunInFlight, issueWakesSince, rememberedWakeCount, WOKEN_MEMORY_MS } = await import('./issue-runner.js')
 const { armBudgetLatch, clearBudgetLatch } = await import('./budget-latch.js')
@@ -91,6 +95,12 @@ describe('fireIssueRun', () => {
         expect(state.runs[0].message).toContain('work_checkout ENG-12')
         expect(issueRunInFlight('writer')).toBe(true)
         expect(issueWakesSince('writer', Date.now() - 1000)).toEqual([{ ref: 'ENG-12', at: expect.any(Number) }])
+    })
+
+    it('runs an issue that names its id in the workspace of that issue', async () => {
+        await fireIssueRun('writer', { ...request, issueId: 'issue-uuid', repository: null })
+        expect(state.runs[0].trigger).toMatchObject({ source: 'issue', issue: { id: 'issue-uuid', ref: 'ENG-12', workDir: '/ws/issue-uuid', kind: 'files' } })
+        expect(state.runs[0].message).toContain('This issue has a folder of its own')
     })
 
     it('runs one issue at a time per coworker, and frees the coworker when the run settles', async () => {
@@ -179,6 +189,19 @@ describe('buildIssueRunMessage', () => {
         const message = buildIssueRunMessage({ ...request, reason: 'comment', note: 'Why this title?' })
         expect(message).toContain('If it is in_review, a person is checking your work: answer the comment its reviewNote names with work_comment')
         expect(message).toContain('reassigned or moved by someone else, stop')
+    })
+
+    it('tells a run on a git worktree to stay on its branch, commit, and put the test evidence in the review comment', () => {
+        const message = buildIssueRunMessage(request, { issueId: 'i', ref: 'ENG-12', kind: 'git', workDir: '/d/issues/i/repo', branch: 'lumvika/eng-12', error: null })
+        expect(message).toContain('on the branch lumvika/eng-12')
+        expect(message).toContain('Never switch branches, reset')
+        expect(message).toContain('the commands you ran and their result')
+    })
+
+    it('tells a run whose repository could not be prepared to block the issue with the reason', () => {
+        const message = buildIssueRunMessage(request, { issueId: 'i', ref: 'ENG-12', kind: 'files', workDir: '/d/issues/i/files', branch: null, error: 'The repository could not be cloned: denied' })
+        expect(message).toContain('could not be prepared: The repository could not be cloned: denied')
+        expect(message).toContain('move the issue to blocked')
     })
 
     it('words every reason', () => {
