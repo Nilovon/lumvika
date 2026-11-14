@@ -139,6 +139,15 @@ export function isSetupAnswered(setup: { required: boolean | null; prompt: strin
     return setup.required === false || (setup.required === true && setup.prompt.trim().length > 0)
 }
 
+// Which executors a coworker may hand a delegated subtask to without naming one. Off by default:
+// with it off, a subtask runs on the coworker's own model unless the coworker names an executor.
+// `executors` is the owner's list of box connections, in order of preference.
+export const delegationRuleSchema = z.object({
+    autoSelect: z.boolean().default(false),
+    executors: z.array(z.string().min(1)).max(10).default([]),
+})
+export type DelegationRule = z.infer<typeof delegationRuleSchema>
+
 export const agentConfigSchema = z.object({
     name: z.string(),
     // `steward` and `assistant` are the built-in agents each engine writes for itself at boot. Never
@@ -172,6 +181,7 @@ export const agentConfigSchema = z.object({
     mcpServers: z.array(mcpServerSchema).default([]),
     selfImprovement: selfImprovementSchema.prefault({}),
     setup: agentSetupSchema.prefault({}),
+    delegation: delegationRuleSchema.prefault({}),
 })
 export type AgentConfig = z.infer<typeof agentConfigSchema>
 

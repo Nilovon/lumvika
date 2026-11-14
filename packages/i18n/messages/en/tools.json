@@ -44,6 +44,7 @@
         "brain_decide": "Decide a Brain change",
         "vision_analyze": "Analyze Image",
         "delegate_tasks": "Delegate Tasks",
+        "delegate_executors": "List executors",
         "call_agent": "Call Coworker",
         "team_status": "Team Status",
         "team_list_schedules": "List a Coworker's Schedules",

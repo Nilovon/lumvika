@@ -38,6 +38,7 @@
         "brain_decide": "Über Brain-Änderung entscheiden",
         "vision_analyze": "Bild analysieren",
         "delegate_tasks": "Aufgaben delegieren",
+        "delegate_executors": "Ausführende auflisten",
         "call_agent": "Coworker aufrufen",
         "team_status": "Teamstatus",
         "team_list_schedules": "Zeitpläne eines Coworkers auflisten",

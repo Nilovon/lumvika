@@ -45,6 +45,7 @@ import type { RunContext } from '../runtime/context.js'
 export const CHANNEL_CLOSED_TOOLS = [
     'call_agent',
     'delegate_tasks',
+    'delegate_executors',
     'memory_write',
     'memory_delete',
     'skill_propose',
