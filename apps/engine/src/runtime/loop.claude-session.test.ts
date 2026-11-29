@@ -17,6 +17,7 @@ const { calls, turn, run, prompt } = vi.hoisted(() => ({
 }))
 
 vi.mock('./notify.js', async importOriginal => ({ ...(await importOriginal<typeof import('./notify.js')>()), sendNotification: async () => ({ delivered: true }) }))
+vi.mock('./curator.js', () => ({ runCurator: async () => {} }))
 vi.mock('../tools/registry.js', () => ({ buildTools: async () => ({ tools: {}, close: async () => {} }) }))
 vi.mock('../connections/cli-auth.js', () => ({ ensureCliAuth: async () => () => {} }))
 vi.mock('../agents/availability.js', async importOriginal => ({
@@ -35,6 +36,10 @@ vi.mock('../agents/providers.js', async importOriginal => {
     const { dirname } = await import('node:path')
     return {
         ...actual,
+        modelFor: () =>
+            new MockLanguageModelV3({
+                doGenerate: async () => ({ content: [{ type: 'text', text: 'summary' }], finishReason: { unified: 'stop', raw: 'stop' }, usage: { inputTokens: 1, outputTokens: 1, totalTokens: 2 }, warnings: [] }) as never,
+            }),
         resolveModel: (agent: Parameters<typeof actual.resolveModel>[0], _override: unknown, _tools: unknown, _mcp: unknown, options: Omit<Call, 'prompt'> = {}) => ({
             model: new MockLanguageModelV3({
                 doStream: async ({ prompt: sent }: { prompt: Prompt }) => {
