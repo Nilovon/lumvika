@@ -12,7 +12,7 @@ concurrency:
 jobs:
   check:
     name: Typecheck, lint, tests
-    runs-on: [self-hosted, linux, x64]
+    runs-on: celesto-standard
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -29,7 +29,7 @@ jobs:
 
   database:
     name: Migrations, seed and row level security on a fresh database
-    runs-on: [self-hosted, linux, x64]
+    runs-on: celesto-standard
     services:
       postgres:
         image: pgvector/pgvector:0.8.0-pg17
@@ -68,7 +68,7 @@ jobs:
   docker-inputs:
     if: github.event_name == 'pull_request'
     name: Docker inputs changed
-    runs-on: [self-hosted, linux, x64]
+    runs-on: celesto-standard
     outputs:
       changed: ${{ steps.diff.outputs.changed }}
     steps:

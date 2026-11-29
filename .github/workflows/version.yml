@@ -17,7 +17,7 @@ permissions:
 
 jobs:
   plan:
-    runs-on: [self-hosted, linux, x64]
+    runs-on: celesto-standard
     outputs:
       tag: ${{ steps.next.outputs.tag }}
       sha: ${{ steps.next.outputs.sha }}
