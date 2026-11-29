@@ -27,7 +27,7 @@ jobs:
       matrix:
         image: [app, engine]
         platform: [linux/amd64, linux/arm64]
-    runs-on: celesto-large
+    runs-on: celesto-standard
     steps:
       - uses: actions/checkout@v4
         with:
