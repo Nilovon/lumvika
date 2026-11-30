@@ -24,6 +24,10 @@ const nextConfig: NextConfig = {
   experimental: {
     serverActions: { bodySizeLimit: "64mb" },
   },
+  // CI runs `pnpm -r ts-check`; Docker builds on 4 GB runners can skip the redundant in-build tsc pass.
+  typescript: {
+    ignoreBuildErrors: process.env.SKIP_TYPECHECK === "1",
+  },
   // The brand pages live in the back office of Lumvika Cloud, an app of its own.
   async redirects() {
     const adminUrl = process.env.NEXT_PUBLIC_ADMIN_URL;
